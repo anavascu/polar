@@ -3,7 +3,7 @@
 var Musica = (function () {
   var Ctx = window.AudioContext || window.webkitAudioContext;
   var ac = null, master = null, timer = null, on = false;
-  var VOLUME = 0.05, DUCKED = 0.018;
+  var VOLUME = 0.06, DUCKED = 0.022;
   var BEAT = 0.72;              // seconds per beat (3 beats a bar)
   // melody: one note per beat (0 = rest), 16 bars
   var MEL = [64, 67, 72, 71, 69, 64, 65, 69, 72, 74, 71, 0,
