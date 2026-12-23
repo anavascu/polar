@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Robbery on the Polar Express</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #140a0c; overflow: hidden; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #3a2418; -webkit-user-select: none; user-select: none; }
+  #frame { position: absolute; top: 0; bottom: 0; left: 0; right: 0; margin: auto; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #stage.fade1 { -webkit-filter: saturate(0.75) brightness(0.95); filter: saturate(0.75) brightness(0.95); }
+  #stage.fade2 { -webkit-filter: saturate(0.5) brightness(0.88); filter: saturate(0.5) brightness(0.88); }
+  #stage.fade3 { -webkit-filter: saturate(0.25) brightness(0.8); filter: saturate(0.25) brightness(0.8); }
+  #ui { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+
+  /* narration / dialogue box */
+  #box { position: absolute; left: 4%; right: 4%; bottom: 3.5%; padding: 1.1em 1.5em 1.2em 1.5em; background: #f7ecd2;
+    border: 0.25em solid #c9a23a; border-radius: 0.8em; box-shadow: 0 0.4em 1.2em rgba(0,0,0,0.5); font-size: 1.55em; line-height: 1.35; display: none; }
+  #box .who { position: absolute; top: -1.25em; left: 1em; background: #6e1f2a; color: #f7e3b0; padding: 0.15em 0.8em; border-radius: 0.5em; font-size: 0.8em; }
+  #box .ok { position: absolute; right: 0.8em; bottom: 0.35em; font-size: 0.7em; color: #8a5a34; }
+  #box.top { bottom: auto; top: 3.5%; }
+
+  /* choices */
+  #choices { position: absolute; left: 3%; right: 3%; bottom: 4%; text-align: center; display: none; }
+  #choices.mid { bottom: auto; top: 30%; }
+  #choices .prompt { display: inline-block; background: #f7ecd2; border: 0.2em solid #c9a23a; border-radius: 0.6em; padding: 0.5em 1.2em; font-size: 1.4em; margin-bottom: 0.6em; }
+  .btn { display: inline-block; vertical-align: top; margin: 0.35em; padding: 0.55em 1.1em; min-width: 6em; background: #f7ecd2; color: #3a2418;
+    border: 0.2em solid #8a5a34; border-radius: 0.7em; font-size: 1.35em; cursor: pointer; box-shadow: 0 0.25em 0.6em rgba(0,0,0,0.4); }
+  .btn.focus { background: #ffe08a; border-color: #b8323a; -webkit-transform: scale(1.08); transform: scale(1.08); box-shadow: 0 0 0 0.25em #fff3c4, 0 0.3em 0.8em rgba(0,0,0,0.5); }
+  .btn .sw { display: inline-block; width: 1em; height: 1em; border-radius: 0.25em; border: 0.1em solid #3a2418; vertical-align: -0.15em; margin-right: 0.4em; }
+  .btn.card { padding: 0.3em; min-width: 0; width: 7.2em; font-size: 1.1em; }
+  .btn.card svg { display: block; width: 100%; height: 7.5em; border-radius: 0.4em; }
+  .btn.card .nm { display: block; padding: 0.2em 0; }
+  .btn.cleared { opacity: 0.85; }
+  .badge { display: block; background: #2f7d46; color: #fff; font-size: 0.7em; border-radius: 0.4em; margin-top: 0.1em; }
+
+  /* top bar */
+  #bar { position: absolute; left: 1.5%; top: 2%; background: rgba(247,236,210,0.92); border: 0.15em solid #c9a23a; border-radius: 0.6em; padding: 0.25em 0.8em; font-size: 1.1em; display: none; }
+  #title { position: absolute; left: 0; right: 0; top: 10%; text-align: center; color: #f7e3b0; text-shadow: 0 0.1em 0.3em #000; display: none; }
+  #title h1 { font-size: 4.2em; margin: 0; font-weight: normal; letter-spacing: 0.04em; }
+  #title p { font-size: 1.6em; margin: 0.3em 0 0 0; }
+
+  /* notebook */
+  #notebook { position: absolute; left: 12%; right: 12%; top: 6%; bottom: 22%; background: #fbf5e4; border: 0.3em solid #6a4126; border-radius: 0.6em;
+    padding: 1em 1.6em; font-size: 1.75em; display: none; overflow: hidden;
+    background-image: linear-gradient(#fbf5e4 95%, #d9cdb0 95%); background-size: 100% 1.5em; }
+  #notebook h2 { margin: 0 0 0.4em 0; font-weight: normal; color: #6e1f2a; }
+  #notebook ol { margin: 0; padding-left: 1.4em; }
+  #notebook li { margin: 0; line-height: 1.5em; }
+  #notebook li.new { color: #b8323a; }
+
+  @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+  .twinkle { animation: twinkle 1.2s infinite; -webkit-animation: twinkle 1.2s infinite; }
+  @keyframes flicker { 0%, 100% { opacity: 0.2; } 40% { opacity: 0.9; } 60% { opacity: 0.1; } }
+  .flicker { animation: flicker 1.7s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+  .pulse { animation: pulse 1s infinite; }
+  .glow { animation: pulse 0.9s infinite; }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-500px); } }
+  .scroll { animation: scroll 14s linear infinite alternate; }
+  @keyframes smoke { from { transform: translate(0, 0); opacity: 0.9; } to { transform: translate(-60px, -120px); opacity: 0; } }
+  .smoke { animation: smoke 3s linear infinite; }
+  @keyframes snowfall { from { transform: translateY(-40px); } to { transform: translateY(940px); } }
+  .snow { animation: snowfall linear infinite; }
+  @keyframes walkAcross { from { transform: translateX(-300px); } to { transform: translateX(1900px); } }
+  .walkAcross { animation: walkAcross 9s linear infinite; }
+  @keyframes fly { from { transform: translate(-400px, 120px); } to { transform: translate(1900px, -100px); } }
+  .fly { animation: fly 9s linear infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .bob { animation: bob 1.6s ease-in-out infinite; }
+  .spot { cursor: pointer; }
+  .spot .ring { fill: rgba(255, 230, 140, 0.0); stroke: rgba(255, 230, 140, 0); stroke-width: 8; }
+  .spot.focus .ring { fill: rgba(255, 230, 140, 0.18); stroke: #ffe08a; stroke-dasharray: 18 10; }
+  .spot.done .ring { fill: rgba(0,0,0,0.25); }
+</style>
+</head>
+<body>
+<div id="frame">
+  <svg id="stage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
+  <div id="ui">
+    <div id="title"><h1>Robbery on the Polar Express</h1><p>A Christmas mystery for the whole family</p></div>
+    <div id="bar"></div>
+    <div id="notebook"></div>
+    <div id="choices"></div>
+    <div id="box"><span class="who"></span><span class="txt"></span><span class="ok">OK &#9654;</span></div>
+  </div>
+</div>
+<script src="js/retratos.js"></script>
+<script src="js/figuras.js"></script>
+<script src="js/escenarios.js"></script>
+<script src="js/pistas.js"></script>
+<script src="js/textos.js"></script>
+<script src="audio/audios.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>
