@@ -148,12 +148,18 @@ var Esc = (function () {
     s += rect(0, 700, 1600, 26, '#6a5a4a', false) + rect(0, 706, 1600, 6, '#a9a39a', false);
     for (var k = 0; k < 40; k++) { s += '<rect x="' + (k * 42) + '" y="712" width="26" height="12" fill="#4a3a2a"/>'; }
     s += rect(0, 726, 1600, 180, '#f2efe8', false);
-    // the seven carriages, from the locomotive (right, at the front) to the observation car (left)
-    var w = 210, gap = 14, x0 = 1600 - 40 - w;
+    s += trainCars(o, spirit, true);
+    return s;
+  }
+
+  // The seven carriages, from the locomotive (right, at the front) to the observation car (left).
+  function trainCars(o, spirit, labels) {
+    o = o || {};
+    var s = '', w = 210, gap = 14, x0 = 1600 - 40 - w;
     for (var c = 0; c < CAR_ORDER.length; c++) {
       var id = CAR_ORDER[c], x = x0 - c * (w + gap), sel = (o.highlight === id);
       s += carOutside(id, x, 470, w, 220, sel, spirit);
-      s += text(x + w / 2, 760, CAR_LABEL[id], 22, sel ? '#7a1f1f' : '#3a2418', 'middle', sel ? 'font-weight="bold"' : '');
+      if (labels) { s += text(x + w / 2, 760, CAR_LABEL[id], 22, sel ? '#7a1f1f' : '#3a2418', 'middle', sel ? 'font-weight="bold"' : ''); }
       if (c > 0) { s += rect(x + w, 640, gap, 10, '#2a2a2a', false); }
     }
     if (o.smoke !== false) {
@@ -493,6 +499,8 @@ var Esc = (function () {
     s += ell(500, 690, 260, 40, '#bfe3f2', 'opacity="0.9"');
     for (var i = 0; i < 8; i++) { s += pine(60 + i * 210, 650 + (i % 2) * 20, 0.9, true); }
     s += rect(0, 700, 1600, 26, '#6a5a4a', false) + rect(0, 726, 1600, 180, '#f2efe8', false);
+    // the Polar Express going by, small in the distance (the front of the train is on the right)
+    s += '<g class="trainRun"><g transform="translate(-1600 312) scale(0.6)">' + trainCars({}, 1, false) + '</g></g>';
     return s;
   }
 

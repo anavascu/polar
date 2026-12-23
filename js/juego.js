@@ -305,7 +305,7 @@
       case 0: return Esc.houseOutside() + snow(70);
       case 1: return Esc.livingRoom() + family(ALL, 560, 140, 745, 2.0);
       case 2: return Esc.houseOutside() + Esc.g('translate(80 150) scale(0.9)', Esc.trainOnly({ smoke: true })) + snow(50);
-      case 3: return Esc.trainOutside({ dawn: 0, spirit: 1 }) + fig('whistle', 900, 745, 2.1) + family(['papi', 'mami', 'adelyn', 'ewan', 'ander'], 1120, 95, 745, 1.5) + snow(40);
+      case 3: return Esc.trainOutside({ dawn: 0, spirit: 1 }) + fig('whistle', 960, 745, 1.5) + family(['papi', 'mami', 'adelyn', 'ewan', 'ander'], 1120, 95, 745, 1.5) + snow(40);
       case 4: return Esc.journey() + snow(40);
       case 5: return Esc.northPole() + Esc.elf(200, 720, 1.6) + Esc.elf(330, 720, 1.4, '#b8323a') + Esc.elf(460, 720, 1.6, '#3b6fa8') + Esc.elf(590, 720, 1.3) + family(ALL, 860, 100, 745, 1.5) + snow(40);
       case 6: return Esc.workshop() + Esc.elf(300, 720, 1.5) + Esc.elf(1300, 720, 1.5, '#b8323a') + family(['adelyn', 'ewan', 'ander'], 700, 140, 745, 2.0);
@@ -319,7 +319,7 @@
           '<text x="40" y="-370" font-family="Georgia" font-size="40" fill="#cfd8ff">z z z</text></g></g>' +
         '<g class="walkAcross"><g transform="translate(60 520)">' + Esc.bell(0, 0, 0.5, true) + '</g></g>';
       case 13: return Esc.carInside('dining', { dawn: 0.02, spirit: 0.2 }).svg + family(ALL, 230, 190, 745, 1.8);
-      case 14: return Esc.carInside('dining', { dawn: 0.02, spirit: 0.2 }).svg + fig('whistle', 800, 745, 2.3) + family(['papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi'], 150, 100, 745, 1.3);
+      case 14: return Esc.carInside('dining', { dawn: 0.02, spirit: 0.2 }).svg + fig('whistle', 1000, 745, 1.35) + family(['papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi'], 150, 100, 745, 1.3);
     }
     return '';
   }
@@ -614,7 +614,7 @@
   function meeting() {
     G.phase = 'meeting';
     setBar();
-    setScene(Esc.carInside('lounge', { dawn: dawn(), spirit: spirit() }).svg + fig('whistle', 1350, 745, 2.2) + family(ALL, 160, 140, 745, 1.25), fadeClass());
+    setScene(Esc.carInside('lounge', { dawn: dawn(), spirit: spirit() }).svg + fig('whistle', 1300, 745, 1.35) + family(ALL, 160, 140, 745, 1.25), fadeClass());
     var lines = [];
     if (G.missed.length) {
       for (var i = 0; i < G.missed.length; i++) { addClue(G.missed[i].spec, 'search', G.missed[i].by); }
@@ -673,7 +673,7 @@
 
   function accuse() {
     setBar();
-    setScene(Esc.carInside('lounge', { dawn: 0.7, spirit: 0.2 }).svg + fig('whistle', 1350, 745, 2.2) + family(ALL, 160, 140, 745, 1.25), 'fade3');
+    setScene(Esc.carInside('lounge', { dawn: 0.7, spirit: 0.2 }).svg + fig('whistle', 1300, 745, 1.35) + family(ALL, 160, 140, 745, 1.25), 'fade3');
     say(Textos.accuse, N.whistle, function () { pickAccused(0); });
   }
 
@@ -706,7 +706,7 @@
     var c = G.plan.culprit;
     var lines = Textos.success;
     var o = { name: N[c], his: Textos.his[c], sleepwalk: Textos.sleepwalk[c], spot: spotName(), car: Pistas.CAR_NAMES[G.plan.hide.car] };
-    setScene(Esc.carInside('lounge', { dawn: 0.7, spirit: 0.3 }).svg + fig('whistle', 1250, 745, 2.2) + fig(c, 700, 745, c === 'ander' ? 3.4 : 2.5), 'fade2');
+    setScene(Esc.carInside('lounge', { dawn: 0.7, spirit: 0.3 }).svg + fig('whistle', 1250, 745, 2.5) + fig(c, 700, 745, c === 'ander' ? 3.4 : 2.5), 'fade2');
     say(fill(lines[0], o), N.whistle, function () {
       setScene(Esc.nightCorridor() + '<g class="walkAcross"><g transform="translate(0 860) scale(2.2)">' + Figuras.draw(c, 'sleepy') + '</g></g>' +
         '<g class="walkAcross"><g transform="translate(70 500)">' + Esc.bell(0, 0, 0.5, true) + '</g></g>', '');
@@ -718,7 +718,7 @@
         say([L(fill(lines[2], o) + ' ' + fill(Textos.hidBell, o), [fill(lines[2], o), fill(Textos.hidBell, o)]), fill(lines[3], o)], N[c], function () {
           setScene(Esc.houseOutside().replace(/stop-color="#141a36"/, 'stop-color="#3b4f86"').replace(/stop-color="#2c3a6b"/, 'stop-color="#f2b68a"') +
             '<g class="fly"><g transform="translate(0 300) scale(0.6)">' + Esc.reindeer(0, 0, 1, true) + Esc.sleigh(-260, 10, 1) + '</g></g>' +
-            family(ALL, 420, 125, 745, 1.6) + fig('whistle', 1350, 745, 1.9), '');
+            family(ALL, 420, 125, 745, 1.6) + fig('whistle', 1350, 745, 1.65), '');
           say([fill(lines[4], o), fill(lines[5], o), fill(lines[6], o)], null, medals);
         });
       });
