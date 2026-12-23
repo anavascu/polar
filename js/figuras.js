@@ -31,7 +31,7 @@ var Figuras = (function () {
 
   // ---------- body measurements ----------
 
-  var SKIN = { ewan: '#f0cdb0', ander: '#f6d6c2', adelyn: '#f3d2bb', papi: '#e3b994', mami: '#f0caaf', maria: '#e7bf9c', santi: '#e1b38e', whistle: '#eec4a2' };
+  var SKIN = { ewan: '#f0cdb0', ander: '#f6d6c2', adelyn: '#f3d2bb', papi: '#e3b994', mami: '#f0caaf', maria: '#e7bf9c', santi: '#e1b38e', whistle: '#eec4a2', santa: '#f0c4a4' };
 
   var BODY = {
     papi:    { H: 175, head: 36, chin: 362, sw: 44, hw: 36, kind: 'adult' },
@@ -41,7 +41,8 @@ var Figuras = (function () {
     ander:   { H: 85,  head: 30, chin: 360, sw: 25, hw: 24, kind: 'small' },
     maria:   { H: 165, head: 34, chin: 360, sw: 35, hw: 33, kind: 'adult' },
     santi:   { H: 178, head: 35, chin: 374, sw: 42, hw: 34, kind: 'adult' },
-    whistle: { H: 186, head: 37, chin: 392, sw: 50, hw: 54, kind: 'adult' }
+    whistle: { H: 186, head: 37, chin: 392, sw: 50, hw: 54, kind: 'adult' },
+    santa:   { H: 180, head: 37, chin: 392, sw: 50, hw: 56, kind: 'adult' }
   };
 
   function geometry(id) {
@@ -252,6 +253,20 @@ var Figuras = (function () {
         s += stroke('M ' + P(6.8, sy + 2) + ' L ' + P(6.8, sy + 19), '#1d6b3a', 0.7) + stroke('M ' + P(4.6, sy + 8) + ' L ' + P(9.4, sy + 8) + ' M ' + P(4.6, sy + 14) + ' L ' + P(9.4, sy + 14), '#1d6b3a', 0.6);
         s += arms({ sleeve: '#24365e', cuff: '#c9a23a', angle: 12 });
         break;
+      case 'santa':
+        s += legs(g, '#b8262c', { shoes: '#141414', boots: true });
+        s += neck(g, skin, g.sw * 0.34);
+        var coatEnd2 = hy + g.legLen * 0.3, cw = g.hw * 1.04;
+        s += shape(torso(g, coatEnd2, cw, 7), '#b8262c');
+        // white fur down the front and round the bottom of the coat
+        s += shape('M ' + P(-3, sy + 2) + ' L ' + P(3, sy + 2) + ' L ' + P(3, coatEnd2) + ' L ' + P(-3, coatEnd2) + ' Z', '#f5f2ec', false);
+        s += shape('M ' + P(-cw / 2 - 0.5, coatEnd2 - 4) + ' L ' + P(cw / 2 + 0.5, coatEnd2 - 4) + ' L ' + P(cw / 2, coatEnd2) + ' L ' + P(-cw / 2, coatEnd2) + ' Z', '#f5f2ec');
+        // black belt with a gold buckle
+        s += '<rect x="' + n(-g.hw / 2 - 5) + '" y="' + n(hy - 6) + '" width="' + n(g.hw + 10) + '" height="5" fill="#1a1a1a"/>';
+        s += shape('M ' + P(-4, hy - 7) + ' L ' + P(4, hy - 7) + ' L ' + P(4, hy) + ' L ' + P(-4, hy) + ' Z', '#d9b445');
+        s += shape('M ' + P(-2, hy - 5) + ' L ' + P(2, hy - 5) + ' L ' + P(2, hy - 2) + ' L ' + P(-2, hy - 2) + ' Z', '#1a1a1a', false);
+        s += arms({ sleeve: '#b8262c', cuff: '#f5f2ec', angle: 12 });
+        break;
     }
     return s;
   }
@@ -301,7 +316,7 @@ var Figuras = (function () {
   var started = false;
 
   return {
-    ids: ['whistle', 'papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi'],
+    ids: ['whistle', 'papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi', 'santa'],
     height: function (id) { return BODY[id].H; },
     draw: draw,
     animate: animate,

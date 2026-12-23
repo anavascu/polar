@@ -460,6 +460,19 @@ var Esc = (function () {
       rect(x + 10 * k, y - 130 * k, 40 * k, 40 * k, '#3b6fa8', 2);
   }
 
+  // Santa's sleigh with two reindeer pulling it, Rudolph at the front with the gold bell on his collar.
+  // x, y: the sleigh (the team goes off to the right).
+  function sleighTeam(x, y, s) {
+    var k = s || 1, rx1 = x + 420 * k, rx2 = x + 680 * k;
+    var b = '';
+    // reins from the sleigh to the reindeer
+    b += '<path d="M ' + (x + 120 * k) + ' ' + (y - 60 * k) + ' L ' + (rx1 - 70 * k) + ' ' + (y - 70 * k) + ' M ' + (rx1 + 55 * k) + ' ' + (y - 70 * k) + ' L ' + (rx2 - 70 * k) + ' ' + (y - 70 * k) +
+      '" stroke="#7a3a2a" stroke-width="' + (4 * k) + '" fill="none"/>';
+    b += sleigh(x, y, k) + reindeer(rx1, y, k * 1.15, false) + reindeer(rx2, y, k * 1.15, true);
+    b += bell(rx2 + 73 * k, y - 81 * k, 0.3 * k, true);
+    return b;
+  }
+
   // ---------- intro and ending scenes (backgrounds; characters are added by the game) ----------
 
   function houseOutside() {
@@ -555,7 +568,7 @@ var Esc = (function () {
 
   return {
     DEFS: DEFS, sh: sh, rect: rect, circ: circ, line: line, text: text, g: g, roundRect: roundRect,
-    bell: bell, sparkles: sparkles, garland: garland, sky: sky, stars: stars,
+    bell: bell, sleighTeam: sleighTeam, sparkles: sparkles, garland: garland, sky: sky, stars: stars,
     trainOutside: trainOutside, trainOnly: trainOnly, carInside: carInside, CAR_ORDER: CAR_ORDER, CAR_LABEL: CAR_LABEL,
     elf: elf, santa: santa, reindeer: reindeer, sleigh: sleigh,
     houseOutside: houseOutside, livingRoom: livingRoom, journey: journey, northPole: northPole,

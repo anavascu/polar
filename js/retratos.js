@@ -168,7 +168,7 @@ var Retratos = (function () {
 
   // ---------- the characters ----------
 
-  var SKIN = { ewan: '#f0cdb0', ander: '#f6d6c2', adelyn: '#f3d2bb', papi: '#e3b994', mami: '#f0caaf', maria: '#e7bf9c', santi: '#e1b38e', whistle: '#eec4a2' };
+  var SKIN = { ewan: '#f0cdb0', ander: '#f6d6c2', adelyn: '#f3d2bb', papi: '#e3b994', mami: '#f0caaf', maria: '#e7bf9c', santi: '#e1b38e', whistle: '#eec4a2', santa: '#f0c4a4' };
 
   var C = {};
 
@@ -464,6 +464,41 @@ var Retratos = (function () {
     };
   };
 
+  C.santa = function () {
+    var skin = SKIN.santa, white = '#f5f2ec';
+    var tash = 'M 250 318 C 232 300 196 298 176 314 C 164 324 152 322 148 312 C 150 340 186 350 212 340 C 230 333 242 330 250 330 Z';
+    return {
+      halo: '#e3c98f',
+      shapes: [
+        // red coat with white fur, a big round man
+        sh('M 36 660 C 32 556 52 480 108 448 C 146 426 192 416 216 412 C 234 426 266 426 284 412 ' +
+          'C 308 416 354 426 392 448 C 448 480 468 556 464 660 Z', '#b8262c'),
+        sh('M 226 470 L 274 470 L 278 660 L 222 660 Z', white),
+        sh('M 206 360 L 204 420 C 224 432 276 432 296 420 L 294 360 Z', skin),
+        sh('M 156 216 C 136 208 128 236 134 254 C 140 272 152 280 162 274 Z M 344 216 C 364 208 372 236 366 254 C 360 272 348 280 338 274 Z', skin),
+        // round face, rosy cheeks
+        sh('M 150 226 C 150 150 198 112 250 112 C 302 112 350 150 350 226 C 350 300 344 350 310 374 ' +
+          'C 290 388 270 392 250 392 C 230 392 210 388 190 374 C 156 350 150 300 150 226 Z', skin, true, true),
+        // white hair over the ears
+        sh(both('M 152 196 C 136 214 130 250 140 282 C 146 300 158 308 166 300 C 160 270 160 236 166 204 Z'), white),
+        // big, soft white beard
+        sh('M 148 250 C 140 330 168 430 214 466 C 230 478 270 478 286 466 C 332 430 360 330 352 250 ' +
+          'C 342 300 322 336 296 346 C 276 354 224 354 204 346 C 178 336 158 300 148 250 Z', white),
+        sh(tash + ' ' + mirror(tash), '#ffffff'),
+        // red hat with a white fur band, the tip falling to one side
+        sh('M 146 192 C 142 118 196 76 256 78 C 318 80 366 118 390 186 C 398 212 404 240 404 262 ' +
+          'C 392 254 378 226 362 204 C 360 200 356 196 352 194 Z', '#b8262c'),
+        sh('M 134 178 C 196 158 304 158 366 178 L 368 214 C 304 196 196 196 132 214 Z', white)
+      ],
+      face: { iris: '#4f6f8f', ey: 244, dx: 44, erx: 8, ery: 10, browGap: 12, brow: '#e9e5de', browW: 8, ny: 272, cy: 294, blush: 26, mouth: 'closed', my: 338, mw: 14 },
+      top: '<circle cx="404" cy="268" r="18" fill="#f5f2ec" stroke="' + INK + '" stroke-width="2.5"/>' +
+        '<path d="M 220 370 C 236 380 264 380 280 370" fill="none" stroke="#d9d3ca" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M 232 400 C 244 408 256 408 268 400 M 210 420 C 230 432 270 432 290 420" fill="none" stroke="#dcd6cc" stroke-width="2.2" stroke-linecap="round"/>',
+      head: 4, back: [],
+      topBody: ''
+    };
+  };
+
   // ---------- rendering ----------
 
   function render(id) {
@@ -540,8 +575,8 @@ var Retratos = (function () {
 
   return {
     headParts: headParts,
-    ids: ['papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi', 'whistle'],
-    names: { papi: 'Papi', mami: 'Mami', adelyn: 'Adelyn', ewan: 'Ewan', ander: 'Ander', maria: 'Tía María', santi: 'Tío Santi', whistle: 'Mr. Whistle' },
+    ids: ['papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi', 'whistle', 'santa'],
+    names: { papi: 'Papi', mami: 'Mami', adelyn: 'Adelyn', ewan: 'Ewan', ander: 'Ander', maria: 'Tía María', santi: 'Tío Santi', whistle: 'Mr. Whistle', santa: 'Santa' },
     render: render
   };
 })();

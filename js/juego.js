@@ -316,9 +316,9 @@
       case 4: return Esc.journey() + snow(40);
       case 5: return Esc.northPole() + Esc.elf(200, 720, 1.6) + Esc.elf(330, 720, 1.4, '#b8323a') + Esc.elf(460, 720, 1.6, '#3b6fa8') + Esc.elf(590, 720, 1.3) + family(ALL, 860, 100, 745, 1.5) + snow(40);
       case 6: return Esc.workshop() + Esc.elf(300, 720, 1.5) + Esc.elf(1300, 720, 1.5, '#b8323a') + family(['adelyn', 'ewan', 'ander'], 700, 140, 745, 2.0);
-      case 7: return Esc.workshop() + Esc.santa(1150, 720, 1.4) + family(['papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi'], 180, 110, 745, 1.6);
-      case 8: return Esc.snowyField(0) + Esc.reindeer(500, 700, 1.5, false) + Esc.reindeer(850, 700, 1.5, true) + Esc.bell(945, 595, 0.35, true) + Esc.sleigh(1300, 700, 1.3) + snow(40);
-      case 9: return Esc.snowyField(0) + Esc.santa(450, 740, 1.4) + Esc.bell(640, 420, 1.2, true) + Esc.sparkles(640, 420, 120, 14) + family(ALL, 850, 105, 745, 1.5) + snow(30);
+      case 7: return Esc.workshop() + fig('santa', 1250, 745, 1.6) + family(['papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi'], 180, 110, 745, 1.6);
+      case 8: return Esc.snowyField(0) + Esc.sleighTeam(330, 700, 1.3) + snow(40);
+      case 9: return Esc.snowyField(0) + fig('santa', 430, 745, 1.5) + Esc.bell(640, 420, 1.2, true) + Esc.sparkles(640, 420, 120, 14) + family(ALL, 850, 105, 745, 1.5) + snow(30);
       case 10: return Esc.carInside('dining', { dawn: 0 }).svg + family(ALL, 230, 190, 745, 1.8);
       case 11: return Esc.carInside('sleeping', { dawn: 0 }).svg;
       case 12: return Esc.nightCorridor() + '<g class="walkAcross"><g transform="translate(0 760)" opacity="0.88">' +
