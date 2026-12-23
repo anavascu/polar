@@ -114,7 +114,7 @@ var Esc = (function () {
   // ---------- garland and Christmas lights (they fade as the Christmas spirit fades) ----------
 
   function garland(x1, x2, y, spirit) {
-    var s = '<path d="M ' + x1 + ' ' + y + ' Q ' + ((x1 + x2) / 4 + x1 / 2) + ' ' + (y + 40) + ' ' + ((x1 + x2) / 2) + ' ' + y + ' Q ' + ((x1 + x2) * 3 / 4 - x1 / 2 + x1 / 2) + ' ' + (y + 40) + ' ' + x2 + ' ' + y +
+    var s = '<path d="M ' + x1 + ' ' + y + ' Q ' + (x1 + (x2 - x1) / 4) + ' ' + (y + 40) + ' ' + ((x1 + x2) / 2) + ' ' + y + ' Q ' + (x1 + (x2 - x1) * 3 / 4) + ' ' + (y + 40) + ' ' + x2 + ' ' + y +
       '" stroke="#2f6b45" stroke-width="12" fill="none" stroke-linecap="round"/>';
     var cols = ['#ff5a4e', '#ffd24a', '#5ad1ff', '#8cff7a'];
     for (var i = 0; i <= 12; i++) {
@@ -165,6 +165,8 @@ var Esc = (function () {
   function carOutside(id, x, y, w, h, sel, spirit) {
     var s = '';
     if (id === 'locomotive') {
+      // drawn with the lamp on the left, then turned round so the front faces away from the carriages
+      s += '<g transform="translate(' + (2 * x + w) + ' 0) scale(-1 1)">';
       s += sh('M ' + (x + 10) + ' ' + (y + 220) + ' L ' + (x + 10) + ' ' + (y + 90) + ' L ' + (x + 120) + ' ' + (y + 90) + ' L ' + (x + 120) + ' ' + (y + 40) +
         ' L ' + (x + 200) + ' ' + (y + 40) + ' L ' + (x + 200) + ' ' + (y + 220) + ' Z', '#2a3550', 3);
       s += rect(x + 130, y + 60, 56, 50, '#f6d88c', 2);
@@ -172,6 +174,7 @@ var Esc = (function () {
       s += rect(x + 40, y + 50, 28, 42, '#1d2640', 2) + rect(x + 34, y + 44, 40, 10, '#c9a23a', 2);
       s += circ(x + 18, y + 140, 14, '#ffe9a0', 2);
       s += rect(x + 10, y + 176, 190, 16, '#b8323a', 2);
+      s += '</g>';
     } else {
       var body = id === 'observation' ? '#5a2a30' : '#6e1f2a';
       s += sh(roundRect(x, y + 40, w, h - 40, 14), body, 3);
