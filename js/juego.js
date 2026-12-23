@@ -23,6 +23,9 @@
   var prefs = loadPrefs();
   var input = null;          // what the keys do right now
   var usedArrows = false;    // once someone uses the arrows, no automatic highlighting
+  // The family plays with the arrows of the remote, so the highlight never moves by itself.
+  // (One-key play, where it does move by itself, can be turned on with ?scan=1 in the address.)
+  var AUTOSCAN = /[?&]scan=1/.test(location.search);
   var scanTimer = null, idleTimer = null;
 
   // ---------- helpers ----------
@@ -167,7 +170,7 @@
     if (k === 'left' || k === 'right' || k === 'up' || k === 'down') { usedArrows = true; stopScan(); }
     if (input && input.key) { input.key(k); }
   };
-  function tapAnywhere(e) { if (input && input.tap) { input.tap(e); } }
+  function tapAnywhere(e) { usedArrows = true; stopScan(); if (input && input.tap) { input.tap(e); } }
   document.getElementById('ui').addEventListener('click', tapAnywhere, false);
   document.addEventListener('click', music, false);
   document.addEventListener('touchend', music, false);
@@ -224,7 +227,7 @@
       key: function (k) {
         if (k === 'left' || k === 'up') { focus = (focus + btns.length - 1) % btns.length; paint(); }
         else if (k === 'right' || k === 'down') { focus = (focus + 1) % btns.length; paint(); }
-        else if (k === 'ok') { pickIt(focus); }
+        else if (k === 'ok') { if (!tooSoon()) { pickIt(focus); } }
       },
       tap: function (e) {
         var t = e.target;
@@ -232,16 +235,20 @@
         if (t && t.getAttribute && t.getAttribute('data-i')) { pickIt(+t.getAttribute('data-i')); }
       }
     };
-    startScan(function () { focus = (focus + 1) % btns.length; paint(); });
+    startScan(function () { focus = (focus + 1) % btns.length; paint(); }, opts.noScan);
     window.__choice = { count: items.length, pick: pickIt, focus: function () { return focus; } };
   }
 
   // One-key play: if nobody uses the arrows, the highlight moves by itself.
-  function startScan(step) {
+  // It never happens on the title screen, nor once someone has used the arrows, the finger or the mouse.
+  var lastAutoMove = 0;
+  function startScan(step, noScan) {
     stopScan();
-    if (usedArrows || FAST) { return; }
-    idleTimer = setTimeout(function () { scanTimer = setInterval(step, 1900); }, 4500);
+    if (!AUTOSCAN || usedArrows || FAST || noScan) { return; }
+    idleTimer = setTimeout(function () { scanTimer = setInterval(function () { lastAutoMove = new Date().getTime(); step(); }, 2600); }, 5000);
   }
+  // OK pressed just as the highlight moved by itself: ignore it, it was meant for the one before
+  function tooSoon() { return new Date().getTime() - lastAutoMove < 800; }
   function stopScan() { if (scanTimer) { clearInterval(scanTimer); scanTimer = null; } if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; } }
 
   function tip(key, done) {
@@ -258,7 +265,7 @@
 
   // ---------- title screen ----------
 
-  function title() {
+  function title(focus) {
     hideUI(); setBar();
     setScene(Esc.trainOutside({ dawn: 0, spirit: 1 }) + snow(60));
     titleEl.style.display = 'block';
@@ -271,11 +278,11 @@
     hideUI(); titleEl.style.display = 'block';
     choose(items, function (n) {
       var a = items[n].act;
-      if (a === 'voice') { prefs.voice = !prefs.voice; store(PREFS_KEY, prefs); title(); return; }
-      if (a === 'music') { prefs.music = !prefs.music; store(PREFS_KEY, prefs); music(); title(); return; }
+      if (a === 'voice') { prefs.voice = !prefs.voice; store(PREFS_KEY, prefs); title(n); return; }
+      if (a === 'music') { prefs.music = !prefs.music; store(PREFS_KEY, prefs); music(); title(n); return; }
       if (a === 'continue') { G = saved; resume(); return; }
       newGame();
-    });
+    }, { noScan: true, focus: focus || 0 });
     titleEl.style.display = 'block';
   }
 
@@ -496,7 +503,7 @@
       key: function (k) {
         if (k === 'left' || k === 'up') { do { focus = (focus + spots.length - 1) % spots.length; } while (done.indexOf(focus) >= 0); paint(); }
         else if (k === 'right' || k === 'down') { do { focus = (focus + 1) % spots.length; } while (done.indexOf(focus) >= 0); paint(); }
-        else if (k === 'ok') { look(focus); }
+        else if (k === 'ok') { if (!tooSoon()) { look(focus); } }
       },
       tap: function (e) {
         var t = e.target;
