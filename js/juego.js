@@ -33,7 +33,7 @@
   function later(ms, fn) { return setTimeout(fn, FAST ? 1 : ms); }
   function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { } }
   function load(key) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
-  function loadPrefs() { var p = load(PREFS_KEY) || {}; if (p.voice === undefined) { p.voice = true; } if (!p.tips) { p.tips = {}; } return p; }
+  function loadPrefs() { var p = load(PREFS_KEY) || {}; if (p.voice === undefined) { p.voice = true; } if (p.music === undefined) { p.music = true; } if (!p.tips) { p.tips = {}; } return p; }
   function save() { if (G) { store(SAVE_KEY, G); } }
 
   function setScene(markup, cls) {
@@ -131,8 +131,10 @@
   }
   function playFiles(files) {
     var my = ++seqId, k = 0;
+    musicDuck(true);
     function next() {
-      if (my !== seqId || k >= files.length) { return; }
+      if (my !== seqId) { return; }
+      if (k >= files.length) { musicDuck(false); return; }
       try {
         var a = new Audio(files[k++]);
         playing = a;
@@ -144,7 +146,11 @@
     }
     next();
   }
+  function musicDuck(yes) { if (window.Musica) { Musica.duck(yes); } }
+  // the music starts with the first key or tap (browsers only allow sound after that)
+  function music() { if (window.Musica && !FAST) { if (prefs.music) { Musica.start(); } else { Musica.stop(); } } }
   function hush() {
+    if (playing) { musicDuck(false); }
     seqId++;
     try { if (playing) { playing.pause(); playing = null; } } catch (e) { }
     try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) { }
@@ -156,12 +162,15 @@
   document.onkeydown = function (e) {
     var k = KEYS[e.keyCode];
     if (!k) { return; }
+    music();
     e.preventDefault();
     if (k === 'left' || k === 'right' || k === 'up' || k === 'down') { usedArrows = true; stopScan(); }
     if (input && input.key) { input.key(k); }
   };
   function tapAnywhere(e) { if (input && input.tap) { input.tap(e); } }
   document.getElementById('ui').addEventListener('click', tapAnywhere, false);
+  document.addEventListener('click', music, false);
+  document.addEventListener('touchend', music, false);
 
   function hideUI() {
     box.style.display = 'none'; choicesEl.style.display = 'none'; notebookEl.style.display = 'none'; titleEl.style.display = 'none';
@@ -258,10 +267,12 @@
     if (saved && saved.phase && saved.phase !== 'end') { items.push({ html: 'Continue', act: 'continue' }); }
     items.push({ html: 'New game', act: 'new' });
     items.push({ html: 'Voice: ' + (prefs.voice ? 'on' : 'off'), act: 'voice' });
+    items.push({ html: 'Music: ' + (prefs.music ? 'on' : 'off'), act: 'music' });
     hideUI(); titleEl.style.display = 'block';
     choose(items, function (n) {
       var a = items[n].act;
       if (a === 'voice') { prefs.voice = !prefs.voice; store(PREFS_KEY, prefs); title(); return; }
+      if (a === 'music') { prefs.music = !prefs.music; store(PREFS_KEY, prefs); music(); title(); return; }
       if (a === 'continue') { G = saved; resume(); return; }
       newGame();
     });
