@@ -71,6 +71,8 @@
   .fly { animation: fly 9s linear infinite; }
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   .bob { animation: bob 1.6s ease-in-out infinite; }
+  @keyframes popIn { 0% { transform: scale(0.1); opacity: 0; } 65% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+  .pop { animation: popIn 0.5s ease-out; }
   .spot { cursor: pointer; }
   .spot .ring { fill: rgba(255, 230, 140, 0.0); stroke: rgba(255, 230, 140, 0); stroke-width: 8; }
   .spot.focus .ring { fill: rgba(255, 230, 140, 0.18); stroke: #ffe08a; stroke-dasharray: 18 10; }
@@ -88,13 +90,14 @@
     <div id="box"><span class="who"></span><span class="txt"></span><span class="ok">OK &#9654;</span></div>
   </div>
 </div>
-<script src="js/retratos.js?v=6"></script>
-<script src="js/figuras.js?v=6"></script>
-<script src="js/escenarios.js?v=6"></script>
-<script src="js/pistas.js?v=6"></script>
-<script src="js/textos.js?v=6"></script>
-<script src="audio/audios.js?v=6"></script>
-<script src="js/musica.js?v=6"></script>
-<script src="js/juego.js?v=6"></script>
+<script src="js/retratos.js?v=7"></script>
+<script src="js/figuras.js?v=7"></script>
+<script src="js/escenarios.js?v=7"></script>
+<script src="js/pistas.js?v=7"></script>
+<script src="js/textos.js?v=7"></script>
+<script src="audio/audios.js?v=7"></script>
+<script src="js/musica.js?v=7"></script>
+<script src="js/minijuegos.js?v=7"></script>
+<script src="js/juego.js?v=7"></script>
 </body>
 </html>

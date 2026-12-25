@@ -60,16 +60,56 @@ var Musica = (function () {
     }
   }
 
+  var fx = null;
+  function ensure() {
+    if (!ac) {
+      ac = new Ctx();
+      master = ac.createGain();
+      master.gain.value = 0;
+      master.connect(ac.destination);
+      fx = ac.createGain();
+      fx.gain.value = 0.22;
+      fx.connect(ac.destination);
+    }
+    if (ac.resume) { ac.resume(); }
+  }
+
+  // ---------- little sound effects (louder than the music, but still soft) ----------
+  function tone(f, t, len, vol, type, slide) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, t);
+    if (slide) { o.frequency.exponentialRampToValueAtTime(slide, t + len); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(fx);
+    o.start(t); o.stop(t + len + 0.05);
+  }
+  var SFX = {
+    pop: function (t) { tone(520, t, 0.18, 0.5, 'sine', 900); },
+    ding: function (t) { tone(hz(84), t, 0.9, 0.45); tone(hz(88), t + 0.09, 1.1, 0.4); tone(hz(91), t + 0.18, 1.3, 0.35); },
+    clue: function (t) { var n = [79, 83, 86, 91, 95]; for (var i = 0; i < n.length; i++) { tone(hz(n[i]), t + i * 0.08, 1.2, 0.3); } },
+    star: function (t) { tone(hz(91), t, 0.5, 0.35); tone(hz(98), t + 0.1, 0.8, 0.3); },
+    boop: function (t) { tone(300, t, 0.35, 0.45, 'triangle', 160); },
+    warm: function (t) { tone(hz(72), t, 0.3, 0.35); tone(hz(79), t + 0.12, 0.5, 0.35); },
+    cold: function (t) { tone(hz(67), t, 0.3, 0.3, 'triangle'); tone(hz(60), t + 0.14, 0.5, 0.3, 'triangle'); },
+    tick: function (t) { tone(1200, t, 0.05, 0.25, 'square'); },
+    whoosh: function (t) { tone(900, t, 0.35, 0.2, 'sawtooth', 200); },
+    note0: function (t) { tone(hz(72), t, 0.45, 0.45); },
+    note1: function (t) { tone(hz(76), t, 0.45, 0.45); },
+    note2: function (t) { tone(hz(79), t, 0.45, 0.45); },
+    note3: function (t) { tone(hz(84), t, 0.45, 0.45); }
+  };
+  function sfx(name) {
+    if (!Ctx || !SFX[name]) { return; }
+    try { ensure(); SFX[name](ac.currentTime + 0.01); } catch (e) { }
+  }
+
   function start() {
     if (on || !Ctx) { return; }
     try {
-      if (!ac) {
-        ac = new Ctx();
-        master = ac.createGain();
-        master.gain.value = 0;
-        master.connect(ac.destination);
-      }
-      if (ac.resume) { ac.resume(); }
+      ensure();
       on = true;
       master.gain.cancelScheduledValues(ac.currentTime);
       master.gain.setValueAtTime(master.gain.value, ac.currentTime);
@@ -93,5 +133,5 @@ var Musica = (function () {
       master.gain.linearRampToValueAtTime(yes ? DUCKED : VOLUME, t + (yes ? 0.3 : 1.5));
     } catch (e) { }
   }
-  return { start: start, stop: stop, duck: duck, isOn: function () { return on; } };
+  return { start: start, stop: stop, duck: duck, sfx: sfx, isOn: function () { return on; } };
 })();

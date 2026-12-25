@@ -60,6 +60,33 @@ var Textos = {
     'Just ordinary things. Nothing suspicious.',
     'Not a single clue here.'
   ],
+  // funny things found while searching (never clues: none of them points at anybody)
+  finds: [
+    { id: 'duck', t: 'A little rubber duck! Quack, quack!' },
+    { id: 'sock', t: 'One lost sock... where is the other one?' },
+    { id: 'mouse', t: 'A tiny mouse, fast asleep! Shhh, do not wake him.' },
+    { id: 'teacup', t: 'A teacup... with cold tea in it. Yuck!' },
+    { id: 'key', t: 'An old golden key. What does it open? Nobody knows!' },
+    { id: 'yoyo', t: 'A yo-yo! Up and down, up and down...' },
+    { id: 'feather', t: 'A long feather. Achoo! It tickles!' },
+    { id: 'pinecone', t: 'A pine cone from the North Pole forest.' },
+    { id: 'soldier', t: 'A little toy soldier, standing very straight.' },
+    { id: 'globe', t: 'A snow globe! Shake it... look at the snow!' },
+    { id: 'spider', t: 'A small spider! Do not worry, he is very friendly.' },
+    { id: 'ticket', t: 'An old train ticket, from a hundred years ago!' },
+    { id: 'button', t: 'A big shiny button. Mr. Whistle checks his coat... phew, not his!' },
+    { id: 'top', t: 'A spinning top! Round and round it goes.' },
+    { id: 'plane', t: 'A paper aeroplane! Whoosh!' },
+    { id: 'balloon', t: 'A red balloon! It floats up to the ceiling.' }
+  ],
+  // how near the clue is (only when there is a clue in this carriage)
+  hot: ['Ooh! Very, very warm! The clue is right next to here!', 'Hot, hot, hot! Look very near this spot!'],
+  warm: ['Warm... warmer... The clue is not far away.', 'Getting warm! Keep looking around here.'],
+  cold: ['Brrr! Cold. The clue is far from here.', 'Freezing cold! Try the other side.', 'Cold as a snowman. Look somewhere else!'],
+  noClueHere: 'Hmm. I don\u2019t think there is a clue in this carriage.',
+  star: 'A gold star! Mr. Whistle gives it to you.',
+  stars2: 'Two gold stars for you!',
+
   noLooksLeft: 'No more looks! Never mind, a good detective never gives up.',
 
   // what people say when they have no clue to give
@@ -130,20 +157,24 @@ var Textos = {
   medals: 'Mr. Whistle has a medal for every detective!',
   theEnd: 'The End. Merry Christmas!',
 
-  medalNames: ['Sharpest Eyes', 'Best Listener', 'Bravest Challenger', 'Super Searcher', 'Clever Thinker', 'Kindest Helper', 'Christmas Star'],
+  medalNames: ['Sharpest Eyes', 'Best Listener', 'Bravest Challenger', 'Star Collector', 'Best Tracker', 'Super Searcher', 'Clever Thinker', 'Kindest Helper', 'Christmas Star'],
 
   // small challenges: same game (press OK at the right moment), dressed up for each detective
-  tests: {
-    ander: { title: 'Water pistol!', how: 'Press OK when the water pistol points at the candle. Squirt!', target: 'candle' },
-    ewan: { title: 'Gone fishing!', how: 'Press OK when the hook is right over the shiny thing under the seat!', target: 'fish' },
-    adelyn: { title: 'Ice skating!', how: 'Press OK to jump when you reach the star on the ice!', target: 'star' },
-    mami: { title: 'The secret garden', how: 'Press OK when the magnifying glass is over the footprint in the plant pot!', target: 'pot' },
-    papi: { title: 'Deep dive!', how: 'Press OK when you are right above the shiny thing in the water tank!', target: 'water' },
-    maria: { title: 'Eye scientist', how: 'Press OK when the lens is perfectly in focus!', target: 'lens' },
-    santi: { title: 'Rev it up!', how: 'Press OK when the needle is in the green!', target: 'gauge' }
+  // the challenges: little games, the same for everyone but easier for the youngest
+  minis: {
+    catch: { title: 'Catch the presents!', how: 'Move left and right with the arrows. Catch the presents, but not the coal!' },
+    memory: { title: 'Train lights', how: 'Watch the lights, then press the same arrows in the same order!' },
+    peek: { title: 'Peek-a-boo!', how: 'A snowman peeks out of a window. Press that arrow, quick!' },
+    odd: { title: 'Odd one out', how: 'One of these is different! Choose it with the arrows and press OK.' },
+    snowball: { title: 'Snowball throw!', how: 'Press OK to throw a snowball at the snowman!' },
+    trail: { title: 'Follow the trail', how: 'Use the arrows to follow the glowing footprints. Some trails stop... then try another way!' }
   },
+  miniLost: 'Never mind! A real detective always tries again next time.',
+  trailIntro: '{name}, look! Glowing footprints on the floor of {car}! Let\u2019s follow them in the dark.',
+  trailEnd: 'The trail ends here... and something is hidden!',
+  trailStars: 'Two gold stars were hidden at the end of the trail!',
+  miniTry: 'Oh no! One more try!',
   testWin: ['Brilliant!', 'Perfect!', 'Wonderful!'],
-  testMiss: 'So close! Try again!',
   testHelp: 'Mr. Whistle gives you a little helping hand... There!',
 
   tips: {

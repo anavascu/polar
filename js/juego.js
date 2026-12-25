@@ -149,6 +149,8 @@
     }
     next();
   }
+  // little sound effects (they follow the Music switch)
+  function sfx(name) { if (window.Musica && !FAST && prefs.music) { Musica.sfx(name); } }
   function musicDuck(yes) { if (window.Musica) { Musica.duck(yes); } }
   // the music starts with the first key or tap (browsers only allow sound after that)
   function music() { if (window.Musica && !FAST) { if (prefs.music) { Musica.start(); } else { Musica.stop(); } } }
@@ -289,7 +291,7 @@
   function newGame() {
     G = { v: 1, phase: 'intro', step: 0, seed: Math.floor(Math.random() * 1e9), choices: {}, round: 0, turn: 0,
       found: [], missed: [], cleared: {}, stats: {}, log: [] };
-    for (var i = 0; i < IDS.length; i++) { G.stats[IDS[i]] = { search: 0, ask: 0, test: 0 }; }
+    for (var i = 0; i < IDS.length; i++) { G.stats[IDS[i]] = { search: 0, ask: 0, test: 0, stars: 0 }; }
     save();
     intro();
   }
@@ -321,11 +323,14 @@
       case 9: return Esc.snowyField(0) + fig('santa', 430, 745, 1.5) + Esc.bell(640, 420, 1.2, true) + Esc.sparkles(640, 420, 120, 14) + family(ALL, 850, 105, 745, 1.5) + snow(30);
       case 10: return Esc.carInside('dining', { dawn: 0 }).svg + family(ALL, 230, 190, 745, 1.8);
       case 11: return Esc.carInside('sleeping', { dawn: 0 }).svg;
-      // Nobody is shown here (not even a shadow), so the sleepwalker cannot be recognised:
-      // only the bell floating down the dark corridor, and the sleepy z z z.
-      case 12: return Esc.nightCorridor() + '<g class="walkAcross"><g transform="translate(60 560)"><g class="bob">' +
-          '<circle cx="0" cy="0" r="120" fill="#ffe9a0" opacity="0.10"/>' + Esc.bell(0, 0, 0.55, true) +
-          '<text x="50" y="-110" font-family="Georgia" font-size="44" fill="#cfd8ff" opacity="0.85">z z z</text></g></g></g>';
+      // The sleepwalker is a shadow wrapped from head to toe in a blanket, a little bent over: no hair, no body
+      // shape, and a height between a grown-up and a child, so nobody can tell who it is.
+      case 12: return Esc.nightCorridor() + '<g class="walkAcross"><g transform="translate(0 770)"><g class="bob">' +
+          '<path d="M -70 0 C -78 -60 -84 -150 -66 -210 C -52 -262 -14 -292 22 -288 C 62 -284 84 -246 82 -196 ' +
+          'C 80 -150 84 -70 92 0 C 60 -10 30 4 0 -6 C -26 4 -50 -8 -70 0 Z" fill="#05060f" opacity="0.9"/>' +
+          '<text x="40" y="-310" font-family="Georgia" font-size="40" fill="#cfd8ff" opacity="0.85">z z z</text></g></g></g>' +
+        '<g class="walkAcross"><g transform="translate(190 560)"><g class="bob"><circle cx="0" cy="0" r="110" fill="#ffe9a0" opacity="0.10"/>' +
+          Esc.bell(0, 0, 0.5, true) + '</g></g></g>';
       case 13: return Esc.carInside('dining', { dawn: 0.02, spirit: 0.2 }).svg + family(ALL, 230, 190, 745, 1.8);
       case 14: return Esc.carInside('dining', { dawn: 0.02, spirit: 0.2 }).svg + fig('whistle', 1000, 745, 1.35) + family(['papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi'], 150, 100, 745, 1.3);
     }
@@ -377,7 +382,7 @@
     var r = Pistas.rng(G.seed + 99);
     for (var round = 0; round < 3; round++) {
       var order = Pistas.shuffle(r, IDS);
-      var types = Pistas.shuffle(r, ['search', 'search', 'search', 'ask', 'ask', 'test', 'test']);
+      var types = Pistas.shuffle(r, ['search', 'search', 'ask', 'ask', 'test', 'test', 'trail']);
       var clueTurns = Pistas.shuffle(r, [0, 1, 2, 3, 4, 5, 6]).slice(0, 3);
       var roundClues = [];
       for (var c = 0; c < plan.clues.length; c++) { if (plan.clues[c].round === round) { roundClues.push(plan.clues[c]); } }
@@ -386,7 +391,7 @@
         var k = clueTurns.indexOf(t);
         var spec = { who: order[t], type: types[t], clue: k >= 0 ? roundClues[k] : null };
         // little Ander gets challenges and searches, not questions
-        if (spec.who === 'ander' && spec.type === 'ask') { spec.type = 'test'; }
+        if (spec.who === 'ander' && spec.type === 'ask') { spec.type = 'trail'; }
         if (spec.type === 'search') {
           spec.car = spec.clue ? Pistas.pick(r, Pistas.clueCars(spec.clue)) : Pistas.pick(r, Pistas.CARS);
           spec.spot = Math.floor(r() * 6);
@@ -434,6 +439,7 @@
     say(fill(Textos.passRemote, { name: N[spec.who] }), N.whistle, function () {
       if (spec.type === 'search') { searchTurn(spec); }
       else if (spec.type === 'ask') { askTurn(spec); }
+      else if (spec.type === 'trail') { trailTurn(spec); }
       else { testTurn(spec); }
     });
   }
@@ -458,12 +464,16 @@
     });
   }
 
-  function lookAround(spec, left, done) {
+  // Every look finds something: the clue, a gold star or a funny thing. If there is a clue in this
+  // carriage, Mr. Whistle also says how near it is (cold, warm, hot).
+  function lookAround(spec, left, done, found) {
+    found = found || {};
     var room = Esc.carInside(spec.car, { dawn: dawn(), spirit: spirit() });
     var m = room.svg;
     for (var i = 0; i < room.spots.length; i++) {
       var p = room.spots[i];
       m += '<g class="spot' + (done.indexOf(i) >= 0 ? ' done' : '') + '" data-s="' + i + '"><rect class="ring" x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" rx="18"/></g>';
+      if (found[i]) { m += Esc.g('translate(' + (p.x + p.w / 2) + ' ' + (p.y + p.h / 2) + ') scale(0.55)', Esc.findIcon(found[i])); }
     }
     setScene(m, fadeClass());
     hideUI();
@@ -476,24 +486,55 @@
     while (done.indexOf(focus) >= 0 && focus < spots.length - 1) { focus++; }
     function paint() { for (var j = 0; j < spots.length; j++) { spots[j].setAttribute('class', 'spot' + (done.indexOf(j) >= 0 ? ' done' : '') + (j === focus ? ' focus' : '')); } }
     paint();
+    function centre(k) { var q = room.spots[k]; return { x: q.x + q.w / 2, y: q.y + q.h / 2 }; }
+    // how near spot k is to the clue: 'hot' (the nearest spot), 'warm' (the next two) or 'cold'
+    function temperature(k) {
+      var c = centre(spec.spot), order = [];
+      for (var j = 0; j < room.spots.length; j++) {
+        if (j === spec.spot) { continue; }
+        var q = centre(j);
+        order.push({ j: j, d: (q.x - c.x) * (q.x - c.x) + (q.y - c.y) * (q.y - c.y) });
+      }
+      order.sort(function (a, b) { return a.d - b.d; });
+      for (var r = 0; r < order.length; r++) { if (order[r].j === k) { return r === 0 ? 'hot' : (r < 3 ? 'warm' : 'cold'); } }
+      return 'cold';
+    }
+    function pickFind() {
+      if (Math.random() < 0.35) { return { id: 'star', t: Textos.star }; }
+      G.usedFinds = G.usedFinds || [];
+      var free = [];
+      for (var j = 0; j < Textos.finds.length; j++) { if (G.usedFinds.indexOf(Textos.finds[j].id) < 0) { free.push(Textos.finds[j]); } }
+      if (!free.length) { G.usedFinds = []; free = Textos.finds.slice(); }
+      var f = free[Math.floor(Math.random() * free.length)];
+      G.usedFinds.push(f.id);
+      return f;
+    }
     function look(n) {
       stopScan();
       input = null;
       done.push(n);
-      var name = room.spots[n].name;
+      var name = room.spots[n].name, c = centre(n);
       var hit = spec.clue && n === spec.spot;
-      // last look and the clue is still here? then it is found anyway sometimes... no: a missed clue goes to the meeting
       if (hit) {
-        setScene(m + Esc.g('translate(' + (room.spots[n].x + room.spots[n].w / 2) + ' ' + (room.spots[n].y + room.spots[n].h / 2) + ')', Esc.sparkles(0, 0, 90, 12)), fadeClass());
+        sfx('clue');
+        setScene(m + Esc.g('translate(' + c.x + ' ' + c.y + ')', '<g class="pop">' + Esc.sparkles(0, 0, 90, 12) + '</g>'), fadeClass());
         var fc = rnd(Textos.foundClue);
         say(['You look at ' + name + '...', Pistas.clueText(spec.clue, 'search'), spec.clue.unique ? L(fc + ' ' + Textos.contradiction, [fc, Textos.contradiction]) : fc], N.whistle, function () {
           addClue(spec, 'search', spec.who); endTurn();
         });
         return;
       }
-      var nothing = rnd(Textos.nothing);
-      say(L('You look at ' + name + '... ' + nothing, ['You look at ' + name + '...', nothing]), N.whistle, function () {
-        if (left - 1 > 0) { lookAround(spec, left - 1, done); }
+      var f = pickFind();
+      found[n] = f.id;
+      if (f.id === 'star') { G.stats[spec.who].stars = (G.stats[spec.who].stars || 0) + 1; }
+      sfx(f.id === 'star' ? 'star' : 'pop');
+      setScene(m + Esc.g('translate(' + c.x + ' ' + c.y + ')', '<g class="pop">' + Esc.findIcon(f.id) + '</g>'), fadeClass());
+      var parts = ['You look at ' + name + '...', f.t], heat = null;
+      if (spec.clue) { heat = temperature(n); parts.push(rnd(Textos[heat])); }
+      else if (done.length === 1) { parts.push(Textos.noClueHere); }
+      if (heat) { later(900, function () { sfx(heat === 'cold' ? 'cold' : 'warm'); }); }
+      say(L(parts.join(' '), parts), N.whistle, function () {
+        if (left - 1 > 0) { lookAround(spec, left - 1, done, found); }
         else {
           if (spec.clue) { G.missed.push({ spec: spec, by: spec.who }); }
           say(Textos.noLooksLeft, N.whistle, endTurn);
@@ -507,7 +548,6 @@
         else if (k === 'ok') { if (!tooSoon()) { look(focus); } }
       },
       tap: function (e) {
-        var t = e.target;
         // taps land on the UI layer: find which spot is under the finger
         var r = stage.getBoundingClientRect();
         var sx = (e.clientX - r.left) / r.width * 1600, sy = (e.clientY - r.top) / r.height * 900;
@@ -544,68 +584,86 @@
   }
 
   // Test: a little "press OK at the right moment" challenge, dressed up for each person.
-  function testTurn(spec) {
-    var th = Textos.tests[spec.who];
-    setScene(Esc.carInside('lounge', { dawn: dawn(), spirit: spirit() }).svg + fig(spec.who, 800, 745, spec.who === 'ander' ? 3.4 : 2.5), fadeClass());
-    say([fill(Textos.testIntro, { name: N[spec.who] }), '<b>' + th.title + '</b> ' + th.how], N.whistle, function () { playTest(spec, 0); });
-  }
+  // ---------- challenges: little games (js/minijuegos.js) ----------
 
-  function playTest(spec, tries) {
-    var kid = spec.who === 'ander' ? 0.42 : (spec.who === 'ewan' || spec.who === 'adelyn' ? 0.26 : 0.16);
-    var zoneStart = 0.5 - kid / 2 + (Math.random() - 0.5) * 0.3;
-    var th = Textos.tests[spec.who];
-    var t0 = new Date().getTime(), speed = spec.who === 'ander' ? 0.00045 : 0.0007, raf = null, pos = 0, finished = false;
-    var base = Esc.carInside(spec.who === 'papi' ? 'locomotive' : (spec.who === 'mami' ? 'observation' : 'lounge'), { dawn: dawn(), spirit: spirit() }).svg;
-    var X0 = 250, W = 1100, Y = 600;
-    var m = base + '<rect x="0" y="0" width="1600" height="900" fill="#1a0f0a" opacity="0.45"/>' +
-      Esc.rect(X0 - 30, Y - 120, W + 60, 260, '#f7ecd2', 4, 30) +
-      Esc.rect(X0, Y - 20, W, 40, '#d9cdb0', 3, 20) +
-      Esc.rect(X0 + zoneStart * W, Y - 20, kid * W, 40, '#6fbf73', 3, 20) +
-      Esc.text(800, Y - 60, th.title, 48, '#6e1f2a') +
-      '<g id="marker">' + testIcon(spec.who) + '</g>';
-    setScene(m, fadeClass());
+  function level(who) { return who === 'ander' ? 0 : (who === 'ewan' || who === 'adelyn' ? 1 : 2); }
+  // runs one of the little games over a carriage; done(win)
+  function playMini(kind, who, car, done) {
+    var base = Esc.carInside(car, { dawn: dawn(), spirit: spirit() }).svg;
     hideUI();
     box.className = 'top'; box.style.display = 'block'; bar.style.visibility = 'hidden';
-    box.querySelector('.who').style.display = 'inline-block'; box.querySelector('.who').innerHTML = N[spec.who];
-    box.querySelector('.txt').innerHTML = th.how;
-    var marker = $('marker');
-    function frameStep() {
-      if (finished) { return; }
-      var t = new Date().getTime() - t0;
-      pos = (Math.sin(t * speed * Math.PI) + 1) / 2;
-      marker.setAttribute('transform', 'translate(' + (X0 + pos * W) + ' ' + Y + ')');
-      raf = window.requestAnimationFrame ? window.requestAnimationFrame(frameStep) : setTimeout(frameStep, 30);
-    }
-    frameStep();
-    function press() {
-      if (finished) { return; }
-      finished = true;
-      var win = pos >= zoneStart && pos <= zoneStart + kid;
-      input = null;
-      if (win) {
-        say(rnd(Textos.testWin), N.whistle, function () { testReward(spec); });
-      } else if (tries + 1 >= 3) {
-        say(Textos.testHelp, N.whistle, function () { testReward(spec); });
-      } else {
-        say(Textos.testMiss, N.whistle, function () { playTest(spec, tries + 1); });
-      }
-    }
-    input = { key: function (k) { if (k === 'ok') { press(); } }, tap: press };
-    window.__test = { press: press, zone: [zoneStart, zoneStart + kid], pos: function () { return pos; } };
+    box.querySelector('.who').style.display = 'inline-block'; box.querySelector('.who').innerHTML = N[who];
+    box.querySelector('.txt').innerHTML = Textos.minis[kind].how;
+    Mini.start(kind, level(who), {
+      base: base, fast: FAST, sfx: sfx,
+      setScene: function (m) { setScene(m, fadeClass()); },
+      setInput: function (o) {
+        if (!o) { input = null; return; }
+        input = {
+          key: o.key,
+          tap: function (e) {
+            var r = stage.getBoundingClientRect();
+            o.tap((e.clientX - r.left) / r.width * 1600, (e.clientY - r.top) / r.height * 900);
+          }
+        };
+      },
+      done: function (win) { hideUI(); done(win); }
+    });
   }
 
-  function testIcon(id) {
-    var c = { ander: '#2f8fe0', ewan: '#3b6fa8', adelyn: '#cfe0cb', mami: '#2f7d46', papi: '#3d5c7d', maria: '#8a2a3e', santi: '#d0742e' }[id];
-    return Esc.circ(0, 0, 34, c, 4) + Esc.circ(0, 0, 12, '#fff3c4', 0) + '<path d="M 0 -70 L 0 -40" stroke="#3a2418" stroke-width="6"/>';
+  function testTurn(spec) {
+    // a different game from the last ones
+    G.lastMinis = G.lastMinis || [];
+    var free = [];
+    for (var i = 0; i < Mini.KINDS.length; i++) { if (G.lastMinis.indexOf(Mini.KINDS[i]) < 0) { free.push(Mini.KINDS[i]); } }
+    var kind = free[Math.floor(Math.random() * free.length)];
+    G.lastMinis.push(kind);
+    if (G.lastMinis.length > 3) { G.lastMinis.shift(); }
+    var th = Textos.minis[kind];
+    setScene(Esc.carInside('lounge', { dawn: dawn(), spirit: spirit() }).svg + fig(spec.who, 800, 745, spec.who === 'ander' ? 3.4 : 2.5), fadeClass());
+    say([fill(Textos.testIntro, { name: N[spec.who] }), '<b>' + th.title + '</b> ' + th.how], N.whistle, function () { playTest(spec, 0, kind); });
   }
 
-  function testReward(spec) {
+  function playTest(spec, tries, kind) {
+    playMini(kind, spec.who, 'lounge', function (win) {
+      if (win) { say(rnd(Textos.testWin), N.whistle, function () { testReward(spec, true); }); }
+      else if (tries + 1 >= 2) { say(spec.clue ? Textos.testHelp : Textos.miniLost, N.whistle, function () { testReward(spec, false); }); }
+      else { say(Textos.miniTry, N.whistle, function () { playTest(spec, tries + 1, kind); }); }
+    });
+  }
+
+  function giveStars(who, k) { G.stats[who].stars = (G.stats[who].stars || 0) + k; sfx('star'); }
+
+  function testReward(spec, won) {
+    var lines = [];
+    if (won) { giveStars(spec.who, 2); lines.push(Textos.stars2); }
     if (spec.clue) {
-      say([Pistas.clueText(spec.clue, 'search'), rnd(Textos.foundClue)], N.whistle, function () { addClue(spec, 'test', spec.who); endTurn(); });
+      sfx('clue');
+      say(lines.concat([Pistas.clueText(spec.clue, 'search'), rnd(Textos.foundClue)]), N.whistle, function () { addClue(spec, 'test', spec.who); endTurn(); });
     } else {
-      G.stats[spec.who].test++;
-      say('Well done! No clue this time, but a real detective is always ready.', N.whistle, endTurn);
+      if (won) { G.stats[spec.who].test++; }
+      if (!lines.length) { endTurn(); return; }
+      say(lines, N.whistle, endTurn);
     }
+  }
+
+  // ---------- follow the trail: glowing footprints in the dark ----------
+
+  function trailTurn(spec) {
+    var car = spec.car || Pistas.pick(Pistas.rng(G.seed + G.round * 10 + G.turn), Pistas.CARS);
+    setScene(Esc.trainOutside({ highlight: car, dawn: dawn(), spirit: spirit() }), fadeClass());
+    say(fill(Textos.trailIntro, { name: N[spec.who], car: Pistas.CAR_NAMES[car] }), N.whistle, function () {
+      playMini('trail', spec.who, car, function () {
+        if (spec.clue) {
+          sfx('clue');
+          say([Textos.trailEnd, Pistas.clueText(spec.clue, 'search'), rnd(Textos.foundClue)], N.whistle, function () { addClue(spec, 'trail', spec.who); endTurn(); });
+        } else {
+          giveStars(spec.who, 2);
+          G.stats[spec.who].trail = (G.stats[spec.who].trail || 0) + 1;
+          say([Textos.trailEnd, Textos.trailStars], N.whistle, endTurn);
+        }
+      });
+    });
   }
 
   // ---------- meetings: review the clues and clear suspects ----------
@@ -762,9 +820,9 @@
       return top;
     }
     var names = Textos.medalNames;
-    var fields = ['search', 'ask', 'test'];
-    for (var f = 0; f < 3; f++) { var w = best(fields[f]); if (w) { given[w] = names[f]; } }
-    var k = 3;
+    var fields = ['search', 'ask', 'test', 'stars', 'trail'];
+    for (var f = 0; f < 5; f++) { var w = best(fields[f]); if (w && (G.stats[w][fields[f]] || 0) > 0) { given[w] = names[f]; } }
+    var k = 5;
     for (var j = 0; j < IDS.length; j++) { if (!given[IDS[j]]) { given[IDS[j]] = names[k++ % names.length]; } }
     for (var m = 0; m < IDS.length; m++) { html.push({ html: portrait(IDS[m]) + '<span class="nm">' + N[IDS[m]] + '<span class="badge">' + given[IDS[m]] + '</span></span>', cls: 'card' }); }
     setScene(Esc.livingRoom() + snow(30), '');

@@ -473,6 +473,52 @@ var Esc = (function () {
     return b;
   }
 
+  // ---------- little things found while searching (about 120 wide, centred on 0,0) ----------
+  function starShape(x, y, r, fill) {
+    var d = '';
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+      d += (i ? ' L ' : 'M ') + n(x + rr * Math.cos(a)) + ' ' + n(y + rr * Math.sin(a));
+    }
+    return sh(d + ' Z', fill || '#f2c230', 3);
+  }
+  function findIcon(id) {
+    switch (id) {
+      case 'duck': return ell(0, 40, 60, 8, '#000', 'opacity="0.15"') + sh('M -50 10 C -56 -20 -20 -28 0 -18 C 10 -50 50 -50 52 -20 C 54 -4 40 2 30 4 C 50 10 50 40 20 40 L -30 40 C -50 40 -56 26 -50 10 Z', '#f6cf2e') +
+        sh('M 50 -22 L 74 -16 L 50 -8 Z', '#f08a24') + circ(30, -26, 5, '#2a1a12', false);
+      case 'sock': return sh('M -24 -56 L 20 -56 L 20 10 C 20 20 30 24 44 26 C 64 30 64 56 40 56 L -10 56 C -30 56 -24 30 -24 10 Z', '#9aa0aa') +
+        rect(-24, -56, 44, 14, '#e8e4dc', 3) + circ(30, 44, 6, '#3a2418', false);
+      case 'mouse': return ell(0, 40, 60, 8, '#000', 'opacity="0.15"') + sh('M -50 30 C -50 -10 30 -20 46 20 C 50 30 44 38 34 38 L -40 38 C -48 38 -50 34 -50 30 Z', '#a8a29a') +
+        circ(30, -6, 14, '#c9b8b0') + circ(46, 22, 5, '#e48a9a', false) + '<path d="M 28 16 L 38 16" stroke="#3a2418" stroke-width="3"/>' +
+        '<path d="M -50 30 C -76 30 -70 0 -90 4" stroke="#a8a29a" stroke-width="5" fill="none"/>' + text(-10, -36, 'z z', 26, '#3b6fa8');
+      case 'teacup': return sh('M -44 -20 L 40 -20 C 40 20 24 40 -2 40 C -28 40 -44 20 -44 -20 Z', '#f6f2ea') + sh('M 38 -10 C 64 -10 64 22 34 20', 'none', 0, 'stroke="#3a2418" stroke-width="6"') +
+        ell(-2, -20, 42, 8, '#a8683a') + ell(-2, 44, 66, 8, '#e8e4dc', 'stroke="#3a2418" stroke-width="3"') + sh('M -30 0 L 20 0', 'none', 0, 'stroke="#b8323a" stroke-width="5"');
+      case 'key': return circ(-36, 0, 24, '#d9b445') + circ(-36, 0, 10, '#f7ecd2') + rect(-14, -6, 80, 12, '#d9b445', 3) + rect(46, 6, 10, 18, '#d9b445', 3) + rect(30, 6, 10, 14, '#d9b445', 3);
+      case 'yoyo': return circ(0, 10, 40, '#e2662a') + circ(0, 10, 14, '#f6c24a') + '<path d="M 0 -30 L 0 -70" stroke="#f6f2ea" stroke-width="4"/>' + circ(0, -72, 6, '#f6f2ea');
+      case 'feather': return sh('M -50 50 C -40 0 10 -50 56 -60 C 50 -10 10 30 -50 50 Z', '#7fb6d9') + '<path d="M -56 58 C -20 20 20 -20 56 -60" stroke="#3a2418" stroke-width="3" fill="none"/>';
+      case 'pinecone': return sh('M 0 -50 C 40 -40 44 20 0 54 C -44 20 -40 -40 0 -50 Z', '#8a5a34') +
+        '<path d="M -28 -20 L 28 -20 M -34 4 L 34 4 M -28 28 L 28 28 M 0 -50 L 0 54" stroke="#5a3a22" stroke-width="4"/>';
+      case 'soldier': return rect(-16, -20, 32, 50, '#b8323a', 3, 4) + rect(-16, 30, 14, 26, '#24365e', 3) + rect(2, 30, 14, 26, '#24365e', 3) +
+        circ(0, -36, 16, '#f2c9a8') + rect(-14, -74, 28, 30, '#1a1a1a', 3, 4) + circ(-4, -38, 2.5, '#2a1a12', false) + circ(5, -38, 2.5, '#2a1a12', false);
+      case 'globe': return rect(-40, 34, 80, 22, '#8a5a34', 3, 6) + circ(0, -6, 48, '#cfe7f4') + sh('M -30 20 L 0 -30 L 30 20 Z', '#2f7d46') +
+        circ(-20, -30, 4, '#fff', false) + circ(16, -40, 3, '#fff', false) + circ(26, -10, 4, '#fff', false) + circ(-30, 0, 3, '#fff', false);
+      case 'spider': return '<path d="M -10 0 L -50 -30 M -10 6 L -54 4 M -10 12 L -48 40 M 10 0 L 50 -30 M 10 6 L 54 4 M 10 12 L 48 40" stroke="#2a1a12" stroke-width="5" fill="none"/>' +
+        '<path d="M 0 -20 L 0 -80" stroke="#bbb" stroke-width="2"/>' + circ(0, 6, 22, '#3a2c2a') + circ(-8, 0, 6, '#fff', false) + circ(8, 0, 6, '#fff', false) +
+        circ(-8, 1, 3, '#2a1a12', false) + circ(8, 1, 3, '#2a1a12', false) + '<path d="M -8 14 Q 0 20 8 14" stroke="#fff" stroke-width="2" fill="none"/>';
+      case 'ticket': return rect(-60, -32, 120, 64, '#e8d5a6', 3, 6) + text(0, -2, 'POLAR', 22, '#6e1f2a', 'middle', 'font-weight="bold"') + text(0, 22, 'EXPRESS', 18, '#6e1f2a') +
+        '<path d="M -40 -32 L -40 32" stroke="#a89060" stroke-width="2" stroke-dasharray="5 5"/>';
+      case 'button': return circ(0, 0, 44, '#c9a23a') + circ(0, 0, 32, '#e2c25a', false) + circ(-10, -10, 6, '#7a5a1a', false) + circ(10, -10, 6, '#7a5a1a', false) +
+        circ(-10, 10, 6, '#7a5a1a', false) + circ(10, 10, 6, '#7a5a1a', false);
+      case 'top': return sh('M -50 -10 C -50 -30 50 -30 50 -10 L 0 54 Z', '#3b8f6a') + sh('M -50 -10 C -30 0 30 0 50 -10', 'none', 0, 'stroke="#f6c24a" stroke-width="8"') +
+        rect(-6, -52, 12, 26, '#8a5a34', 3);
+      case 'plane': return sh('M -60 10 L 60 -30 L -10 30 Z', '#f6f2ea') + sh('M -10 30 L 60 -30 L 0 10 Z', '#d9d4c8') + '<path d="M -60 10 L 0 10" stroke="#3a2418" stroke-width="2"/>';
+      case 'balloon': return '<path d="M 0 40 C -10 60 10 70 0 90" stroke="#3a2418" stroke-width="3" fill="none"/>' + sh('M 0 40 C -50 30 -50 -60 0 -60 C 50 -60 50 30 0 40 Z', '#d9343a') +
+        sh('M -6 40 L 6 40 L 0 48 Z', '#d9343a') + ell(-16, -30, 8, 14, '#fff', 'opacity="0.5"');
+      case 'star': return '<circle cx="0" cy="0" r="70" fill="#ffe9a0" opacity="0.3"/>' + starShape(0, 0, 56, '#f2c230');
+    }
+    return '';
+  }
+
   // ---------- intro and ending scenes (backgrounds; characters are added by the game) ----------
 
   function houseOutside() {
@@ -568,7 +614,7 @@ var Esc = (function () {
 
   return {
     DEFS: DEFS, sh: sh, rect: rect, circ: circ, line: line, text: text, g: g, roundRect: roundRect,
-    bell: bell, sleighTeam: sleighTeam, sparkles: sparkles, garland: garland, sky: sky, stars: stars,
+    bell: bell, findIcon: findIcon, starShape: starShape, sleighTeam: sleighTeam, sparkles: sparkles, garland: garland, sky: sky, stars: stars,
     trainOutside: trainOutside, trainOnly: trainOnly, carInside: carInside, CAR_ORDER: CAR_ORDER, CAR_LABEL: CAR_LABEL,
     elf: elf, santa: santa, reindeer: reindeer, sleigh: sleigh,
     houseOutside: houseOutside, livingRoom: livingRoom, journey: journey, northPole: northPole,
