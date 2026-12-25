@@ -321,10 +321,11 @@
       case 9: return Esc.snowyField(0) + fig('santa', 430, 745, 1.5) + Esc.bell(640, 420, 1.2, true) + Esc.sparkles(640, 420, 120, 14) + family(ALL, 850, 105, 745, 1.5) + snow(30);
       case 10: return Esc.carInside('dining', { dawn: 0 }).svg + family(ALL, 230, 190, 745, 1.8);
       case 11: return Esc.carInside('sleeping', { dawn: 0 }).svg;
-      case 12: return Esc.nightCorridor() + '<g class="walkAcross"><g transform="translate(0 760)" opacity="0.88">' +
-          '<path d="M -40 0 C -50 -120 -60 -220 -30 -260 C -60 -300 -40 -360 0 -360 C 40 -360 60 -300 30 -260 C 60 -220 50 -120 40 0 Z" fill="#05060f"/>' +
-          '<text x="40" y="-370" font-family="Georgia" font-size="40" fill="#cfd8ff">z z z</text></g></g>' +
-        '<g class="walkAcross"><g transform="translate(60 520)">' + Esc.bell(0, 0, 0.5, true) + '</g></g>';
+      // Nobody is shown here (not even a shadow), so the sleepwalker cannot be recognised:
+      // only the bell floating down the dark corridor, and the sleepy z z z.
+      case 12: return Esc.nightCorridor() + '<g class="walkAcross"><g transform="translate(60 560)"><g class="bob">' +
+          '<circle cx="0" cy="0" r="120" fill="#ffe9a0" opacity="0.10"/>' + Esc.bell(0, 0, 0.55, true) +
+          '<text x="50" y="-110" font-family="Georgia" font-size="44" fill="#cfd8ff" opacity="0.85">z z z</text></g></g></g>';
       case 13: return Esc.carInside('dining', { dawn: 0.02, spirit: 0.2 }).svg + family(ALL, 230, 190, 745, 1.8);
       case 14: return Esc.carInside('dining', { dawn: 0.02, spirit: 0.2 }).svg + fig('whistle', 1000, 745, 1.35) + family(['papi', 'mami', 'adelyn', 'ewan', 'ander', 'maria', 'santi'], 150, 100, 745, 1.3);
     }
